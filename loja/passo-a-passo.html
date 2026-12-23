@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Splitit — passo a passo no Google Play</title>
+<style>
+:root{--bg:#0B0F14;--card:#141A22;--card2:#1C242F;--line:#253040;--txt:#EEF2F7;--mut:#8C99AB;--acc:#C8F751;--acc2:#FFB84D;--err:#FF7A7A;--ok:#4ED8A0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:15.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:28px 18px 80px}
+h1{font-size:27px;letter-spacing:-.02em;margin:0 0 6px}
+h2{font-size:19px;margin:0 0 4px;letter-spacing:-.01em}
+h3{font-size:15px;margin:16px 0 6px;color:var(--acc)}
+p{margin:8px 0}
+a{color:var(--acc)}
+.mut{color:var(--mut)}
+.peq{font-size:13.5px}
+.topo{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.topo .ponto{width:30px;height:30px;border-radius:10px;background:var(--acc);color:#0B0F14;display:grid;place-items:center;font-weight:900}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:12px 0}
+.fase{display:flex;gap:12px;align-items:flex-start}
+.num{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--acc)}
+.et{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--acc2);background:rgba(255,184,77,.12);padding:3px 9px;border-radius:99px;margin-left:6px}
+.et.ok{color:var(--ok);background:rgba(78,216,160,.12)}
+.et.pago{color:var(--err);background:rgba(255,122,122,.12)}
+ol,ul{margin:8px 0 0;padding-left:22px}
+li{margin:5px 0}
+code{background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13.5px;color:var(--txt)}
+pre{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow:auto;font-size:13.5px;line-height:1.5;white-space:pre-wrap}
+label.tarefa{display:flex;gap:11px;align-items:flex-start;padding:8px 2px;cursor:pointer;user-select:none}
+label.tarefa input{position:absolute;opacity:0;width:0;height:0}
+.caixa{flex:0 0 auto;width:22px;height:22px;border-radius:7px;border:1.5px solid #3A4A60;display:grid;place-items:center;font-size:13px;color:transparent;margin-top:1px}
+label.tarefa input:checked + .caixa{background:var(--acc);border-color:var(--acc);color:#0B0F14}
+label.tarefa input:checked ~ .txt{color:var(--mut);text-decoration:line-through}
+.prog{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg) 70%,rgba(11,15,20,0));padding:10px 0 12px}
+.barra{height:8px;border-radius:99px;background:var(--card2);overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s ease}
+.alerta{border-left:3px solid var(--acc2);background:rgba(255,184,77,.08);border-radius:0 12px 12px 0;padding:10px 14px;margin:10px 0}
+.perigo{border-left:3px solid var(--err);background:rgba(255,122,122,.08);border-radius:0 12px 12px 0;padding:10px 14px;margin:10px 0}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+td,th{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:600}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--acc);font-weight:650}
+.rodape{margin-top:26px;text-align:center;color:var(--mut);font-size:13px}
+@media print{.prog{display:none}body{background:#fff;color:#111}.card{border-color:#ccc;background:#fff}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topo"><div class="ponto">÷</div><div><b>Splitit</b> <span class="mut">· passo a passo no Google Play</span></div></div>
+  <h1>Publicar o Splitit na Play Store</h1>
+  <p class="mut">Tudo pronto do lado do app: PWA no ar, AAB assinado, textos, ícone, gráfico e capturas. O que falta é só clicar no Play Console. Marque as caixas — o progresso fica salvo neste navegador.</p>
+
+  <div class="prog"><div class="barra"><i id="progBar"></i></div><div class="peq mut" id="progTxt" style="margin-top:6px"></div></div>
+
+  <div class="card">
+    <b>Você vai precisar de</b>
+    <ul>
+      <li>Conta Google dona do app: <code>hcp001@gmail.com</code></li>
+      <li>Cartão internacional para a taxa única de <b>US$ 25</b> (o único custo)</li>
+      <li>RG/CNH (foto) para a verificação de identidade</li>
+      <li>12 e-mails de amigos/família com conta Google (para o teste fechado de 14 dias)</li>
+      <li>Arquivos: <code>~/Sites/Splitit/loja/</code> — <code>android/splitit-1.0.0.aab</code>, <code>icone-512.png</code>, <code>grafico-destaque.png</code>, <code>capturas/</code>, <code>textos.md</code></li>
+    </ul>
+    <div class="alerta"><b>Prazos:</b> conta + verificação de identidade: horas a 2 dias · teste fechado: 12 testadores por 14 dias corridos (obrigatório para conta pessoal nova) · revisão da produção: horas a alguns dias.</div>
+  </div>
+
+  <!-- 1 -->
+  <div class="card">
+    <div class="fase"><div class="num">1</div><div style="flex:1">
+      <h2>Criar a conta de desenvolvedor <span class="et pago">US$ 25</span></h2>
+      <p class="mut peq">play.google.com/console · 15 a 30 min</p>
+      <label class="tarefa"><input type="checkbox" data-k="1a"><span class="caixa">✓</span><span class="txt">Abri <a href="https://play.google.com/console" target="_blank" rel="noopener">play.google.com/console</a> logado em <code>hcp001@gmail.com</code> e cliquei em <b>Ir para o Play Console</b>.</span></label>
+      <label class="tarefa"><input type="checkbox" data-k="1b"><span class="caixa">✓</span><span class="txt">Escolhi <b>Conta pessoal</b> (não “organização”, que pede comprovante de empresa) e preenchi nome, endereço e telefone.</span></label>
+      <label class="tarefa"><input type="checkbox" data-k="1c"><span class="caixa">✓</span><span class="txt">Paguei a taxa única de <b>US$ 25</b> no cartão internacional.</span></label>
+      <label class="tarefa"><input type="checkbox" data-k="1d"><span class="caixa">✓</span><span class="txt">Enviei a <b>verificação de identidade</b> (documento com foto + selfie; às vezes pedem comprovante de endereço) e recebi o e-mail de conta verificada.</span></label>
+      <label class="tarefa"><input type="checkbox" data-k="1e"><span class="caixa">✓</span><span class="txt">Aceitei os contratos de desenvolvedor e cheguei no <b>Painel</b> do Play Console.</span></label>
+      <div class="alerta peq">Esta é a única etapa paga. Hospedagem, OCR e domínio continuam em R$ 0.</div>
+    </div></div>
+  </div>
+
+  <!-- 2 -->
+  <div class="card">
+    <div class="fase"><div class="num">2</div><div style="flex:1">
+      <h2>Criar o app</h2>
+      <p class="mut peq">Painel → “Criar app” · 2 min</p>
+      <label class="tarefa"><input type="checkbox" data-k="2a"><span class="caixa">✓</span><span class="txt"><b>Nome do app:</b> <code>Splitit: divide a conta</code> (23 de 30 caracteres).</span></label>
+      <label class="tarefa"><input type="checkbox" data-k="2b"><span class="caixa">✓</span><span class="txt"><b>Idioma padrão:</b> Português (Brasil) · <b>Tipo:</b> Aplicativo · <b>É um jogo?</b> Não · <b>Gratuito ou pago?</b> Gratuito.</span></label>
+      <label class="tarefa"><input type="checkbox" data-k="2c"><span class="caixa">✓</span><span class="txt">Marquei as declarações (diretrizes, leis de exportação, anúncios) e cliquei em <b>Criar app</b>.</span></label>
+    </div></div>
+  </div>
+
+  <!-- 3 -->
+  <div class="card">
+    <div class="fase"><div class="num">3</div><div style="flex:1">
+      <h2>Ficha da loja</h2>
+      <p class="mut peq">Menu <b>Crescer › Presença na loja › Ficha principal da loja</b> · 10 min</p>
+      <label class="tarefa"><input type="checkbox" data-k="3a"><span class="caixa">✓</span><span class="txt">Colei o nome, a descrição curta e a descrição completa (blocos abaixo).</span></label>
+      <label class="tarefa"><input type="checkbox" data-k="3b"><span class="caixa">✓</span><span class="txt">Suba o <b>ícone</b> <code>loja/icone-512.png</code> (512×512) e o <b>gráfico de destaque</b> <code>loja/grafico-destaque.png</code> (1024×500).</span></label>
+      <label class="tarefa"><input type="checkbox" data-k="3c"><span class="caixa">✓</span><span class="txt">Suba as <b>capturas de celular</b> nesta ordem: <code>01-inicio.png</code>, <code>02-itens.png</code>, <code>04-pessoas.png</code>, <code>05-resultado.png</code>, <code>07-recibo-lido.png</code> (todas 1080×1920).</span></label>
+      <label class="tarefa"><input type="checkbox" data-k="3d"><span class="caixa">✓</span><span class="txt"><b>Categoria:</b> Finanças · <b>E-mail de contato:</b> hcp001@gmail.com · <b>Site:</b> https://heverus.github.io/splitit/ → <b>Salvar</b>.</span></label>
+      <details><summary>Ver os textos para copiar</summary>
+        <h3>Nome do app</h3><pre>Splitit: divide a conta</pre>
+        <h3>Descrição curta (78/80)</h3><pre>Foto do recibo vira itens e a conta dividida por pessoa, com gorjeta e acerto.</pre>
+        <h3>Descrição completa</h3><pre>Divida a conta do bar sem discussão: tire uma foto do recibo, confira os itens e veja quanto cada um paga.
+
+COMO FUNCIONA
+1. Foto do recibo — o Splitit lê a nota no próprio celular e lista os itens com quantidade e preço. Pode corrigir qualquer valor, digitar na mão ou colar o texto do recibo.
+2. Quem consumiu o quê — toque em um item e marque as pessoas. Ninguém marcado? O item entra na divisão igual entre todos.
+3. Resultado na hora — gorjeta (0%, 10%, 13% ou o que você quiser), taxa ou couvert e desconto entram na conta e são rateados por consumo. Ou divida igual pra todos.
+
+FECHAMENTO EXATO
+A conta é calculada em centavos: a soma das partes sempre bate com o total, sem sobra de R$ 0,01. Quem tem maior consumo absorve a diferença de arredondamento.
+
+ACERTO ENTRE AMIGOS
+Marque quem pagou a conta e o app diz exatamente quem paga quanto a quem. Depois, compartilhe o resumo por WhatsApp, copie o texto ou use o compartilhamento do celular.
+
+SEM CADASTRO, SEM SERVIDOR, OFFLINE
+- Nada de login: você abre e usa.
+- Suas contas, nomes e recibos ficam apenas neste aparelho.
+- Funciona sem internet depois do primeiro carregamento.
+- Sem anúncios e sem coleta de dados pessoais.
+- A leitura do recibo roda no próprio celular; o dicionário é baixado uma única vez.
+
+BOM PARA
+- Happy hour e bar com os amigos
+- Almoço de trabalho e churrasco
+- Viagem dividida entre casais
+- Pizza com metade sabor A, metade sabor B (é só marcar os itens certos para cada pessoa)
+
+Grátis, leve e sem pegadinha. Feito para o brasileiro que só quer sair do restaurante sem brigar por centavos.</pre>
+      </details>
+    </div></div>
+  </div>
+
+  <!-- 4 -->
+  <div class="card">
+    <div class="fase"><div class="num">4</div><div style="flex:1">
+      <h2>Conteúdo do app (os formulários)</h2>
+      <p class="mut peq">Menu <b>Política › Conteúdo do app</b> · 10 min · tudo precisa ficar verde</p>
+      <label class="tarefa"><input type="checkbox" data-k="4a"><span class="caixa">✓</span><span class="txt"><b>Política de privacidade:</b> <code>https://heverus.github.io/splitit/privacidade.html</code></span></label>
+      <label class="tarefa"><input type="checkbox" data-k="4b"><span class="caixa">✓</span><span class="txt"><b>Acesso ao app:</b> “Todas as funcionalidades estão disponíveis sem restrições” (o app não tem login).</span></label>
+      <label class="tarefa"><input type="checkbox" data-k="4c"><span class="caixa">✓</span><span class="txt"><b>Anúncios:</b> Não contém anúncios.</span></label>
+      <label class="tarefa"><input type="checkbox" data-k="4d"><span class="caixa">✓</span><span class="txt"><b>Classificação de conteúdo:</b> questionário IARC — violência/sexo/linguagem/drogas ilegais/jogos: <b>Não</b>; <b>bebidas alcoólicas: Sim</b> (o app cita bar/chopp no exemplo). A classificação sai 14+/16+/18+ e é aceita normalmente.</span></label>
+      <label class="tarefa"><input type="checkbox" data-k="4e"><span class="caixa">✓</span><span class="txt"><b>Público-alvo:</b> 18 anos ou mais · “app direcionado a crianças?” Não.</span></label>
+      <label class="tarefa"><input type="checkbox" data-k="4f"><span class="caixa">✓</span><span class="txt"><b>Segurança dos dados:</b> marquei <b>Não coleta dados</b> e <b>Não compartilha dados</b> (é o que a política diz: tudo fica no aparelho).</span></label>
+      <label class="tarefa"><input type="checkbox" data-k="4g"><span class="caixa">✓</span><span class="txt"><b>Funcionalidades financeiras:</b> Não · <b>Permissões governamentais / app de saúde / namoro:</b> Não/nada a declarar.</span></label>
+      <div class="alerta peq">Não responda “coleta dados”: o app não tem servidor nem login. Manter isso igual à política evita rejeição.</div>
+    </div></div>
+  </div>
+
+  <!-- 5 -->
+  <div class="card">
+    <div class="fase"><div class="num">5</div><div style="flex:1">
+      <h2>Subir o AAB no teste fechado</h2>
+      <p class="mut peq">Menu <b>Testar e liberar › Teste › Teste fechado</b> · 10 min</p>
+      <label class="tarefa"><input type="checkbox" data-k="5a"><span class="caixa">✓</span><span class="txt">Cliquei em <b>Criar trilha</b> (nome: <code>beta</code>).</span></label>
+      <label class="tarefa"><input type="checkbox" data-k="5b"><span class="caixa">✓</span><span class="txt">Em <b>Criar nova versão</b>, arrastei <code>loja/android/splitit-1.0.0.aab</code> · notas da versão: “Primeira versão do Splitit.” · <b>Salvar</b> → <b>Revisar versão</b> → <b>Iniciar lançamento</b>.</span></label>
+      <label class="tarefa"><input type="checkbox" data-k="5c"><span class="caixa">✓</span><span class="txt">Quando pediu <b>Play App Signing</b>, aceitei (o Google gera a chave de assinatura do app; nossa chave vira a “chave de upload”).</span></label>
+      <label class="tarefa"><input type="checkbox" data-k="5d"><span class="caixa">✓</span><span class="txt">Na aba <b>Testadores</b>: criei a lista com os 12 e-mails, copiei o <b>link de participação</b> e mandei no WhatsApp.</span></label>
+      <label class="tarefa"><input type="checkbox" data-k="5e"><span class="caixa">✓</span><span class="txt">Os 12 abriram o link, aceitaram ser testadores e instalaram pela Play Store.</span></label>
+      <div class="alerta"><b>Regra dos 14 dias:</b> conta pessoal criada depois de nov/2023 precisa de <b>12 testadores inscritos sem interrupção por 14 dias</b>. Se cair para 11, o contador zera. Peça para ninguém sair do teste nesse período (não precisa abrir o app todo dia, só continuar inscrito).</div>
+      <div class="perigo peq"><b>APK avulso:</b> desde set/2026 o Android exige desenvolvedor verificado para instalar apps fora da Play no Brasil (o APK pode cair em bloqueio). O caminho que funciona sempre é o PWA: abrir https://heverus.github.io/splitit/ no Chrome e “Instalar aplicativo”.</div>
+    </div></div>
+  </div>
+
+  <!-- 6 -->
+  <div class="card">
+    <div class="fase"><div class="num">6</div><div style="flex:1">
+      <h2>Me manda o SHA-256 do Google (tela cheia)</h2>
+      <p class="mut peq">Menu <b>Testar e liberar › Configurações › Integridade do app</b> · 2 min</p>
+      <label class="tarefa"><input type="checkbox" data-k="6a"><span class="caixa">✓</span><span class="txt">Copiei o <b>SHA-256 da chave de assinatura do app</b> (a do Google, formato <code>XX:XX:…</code>).</span></label>
+      <label class="tarefa"><input type="checkbox" data-k="6b"><span class="caixa">✓</span><span class="txt">Enviei essa linha para o Hermes no chat — eu rodo <code>python3 publicar_raiz.py --fingerprint "…"</code> e o app passa a abrir em tela cheia quando instalado pela Play.</span></label>
+      <div class="alerta peq">Sem isso o app funciona igual, mas abre com a barra do Chrome (aparência de site, não de app).</div>
+    </div></div>
+  </div>
+
+  <!-- 7 -->
+  <div class="card">
+    <div class="fase"><div class="num">7</div><div style="flex:1">
+      <h2>Depois dos 14 dias: pedir acesso à produção</h2>
+      <p class="mut peq">Teste fechado → botão “Solicitar acesso à produção”</p>
+      <label class="tarefa"><input type="checkbox" data-k="7a"><span class="caixa">✓</span><span class="txt">Com 14 dias completos e 12 testadores ativos, cliquei em <b>Solicitar acesso à produção</b>.</span></label>
+      <label class="tarefa"><input type="checkbox" data-k="7b"><span class="caixa">✓</span><span class="txt">Respondi as perguntas com honestidade: o teste serviu para conferir leitura de recibo, divisão em centavos e uso offline; metas — manter 12+ testadores, ouvir relatos de uso real em bares e corrigir antes de abrir ao público.</span></label>
+      <label class="tarefa"><input type="checkbox" data-k="7c"><span class="caixa">✓</span><span class="txt">Acesso liberado (horas a alguns dias).</span></label>
+    </div></div>
+  </div>
+
+  <!-- 8 -->
+  <div class="card">
+    <div class="fase"><div class="num">8</div><div style="flex:1">
+      <h2>Lançar em produção</h2>
+      <p class="mut peq">Menu <b>Testar e liberar › Produção</b> · 5 min + revisão do Google</p>
+      <label class="tarefa"><input type="checkbox" data-k="8a"><span class="caixa">✓</span><span class="txt"><b>Criar nova versão</b> → use o mesmo <code>splitit-1.0.0.aab</code> (versionCode 2) → “Iniciar lançamento”.</span></label>
+      <label class="tarefa"><input type="checkbox" data-k="8b"><span class="caixa">✓</span><span class="txt">Aguentei a revisão do Google (horas a poucos dias) e o app ficou disponível.</span></label>
+      <label class="tarefa"><input type="checkbox" data-k="8c"><span class="caixa">✓</span><span class="txt">Conferi em <code>https://play.google.com/store/apps/details?id=br.com.heverus.splitit</code>.</span></label>
+    </div></div>
+  </div>
+
+  <div class="card">
+    <h3>Se algo der errado</h3>
+    <table>
+      <tr><th>Mensagem</th><th>O que fazer</th></tr>
+      <tr><td>Política de privacidade inacessível</td><td>Use exatamente <code>https://heverus.github.io/splitit/privacidade.html</code> (sem barra no fim).</td></tr>
+      <tr><td>“App access” pendente</td><td>Marcar “todas as funcionalidades disponíveis sem restrições”.</td></tr>
+      <tr><td>Erro de versionCode repetido</td><td>Edite <code>loja/android/twa-manifest.json</code> (appVersionCode +1) e rode <code>bash tools/gerar_aab.sh</code>.</td></tr>
+      <tr><td>Verificação de identidade recusada</td><td>Refaça com foto nítida do documento, sem brilho, e o mesmo nome da conta.</td></tr>
+      <tr><td>App abre com barra do Chrome</td><td>Falta o passo 6 (SHA-256 do Google no <code>assetlinks.json</code>).</td></tr>
+      <tr><td>Aviso sobre targetSdk</td><td>Ignore: o AAB já está em API 36 (exigência atual).</td></tr>
+    </table>
+    <h3>Atualizações futuras</h3>
+    <ol class="peq">
+      <li>Mudou o site: <code>python3 publicar_github.py --repo splitit</code></li>
+      <li>Nova versão do app: aumenta <code>appVersionName</code>/<code>appVersionCode</code> no <code>loja/android/twa-manifest.json</code> → <code>bash tools/gerar_aab.sh</code> → sobe o novo AAB no Console.</li>
+    </ol>
+  </div>
+
+  <div class="rodape">Guia completo em <code>~/Sites/Splitit/loja/LEIA_ME_GOOGLE_PLAY.md</code> · <a href="../privacidade.html">política de privacidade</a> · app: <a href="https://heverus.github.io/splitit/" target="_blank" rel="noopener">heverus.github.io/splitit</a></div>
+</div>
+
+<script>
+const KEY = 'splitit.play.guia.v1';
+const caixas = [...document.querySelectorAll('input[type=checkbox][data-k]')];
+let estado = {};
+try{ estado = JSON.parse(localStorage.getItem(KEY) || '{}'); }catch(e){}
+function pinta(){
+  const feitos = caixas.filter(c => c.checked).length;
+  const pct = Math.round(feitos / caixas.length * 100);
+  document.getElementById('progBar').style.width = pct + '%';
+  document.getElementById('progTxt').textContent = feitos + ' de ' + caixas.length + ' passos concluídos · ' + pct + '%';
+}
+caixas.forEach(c => {
+  c.checked = !!estado[c.dataset.k];
+  c.addEventListener('change', () => {
+    estado[c.dataset.k] = c.checked;
+    try{ localStorage.setItem(KEY, JSON.stringify(estado)); }catch(e){}
+    pinta();
+  });
+});
+pinta();
+</script>
+</body>
+</html>

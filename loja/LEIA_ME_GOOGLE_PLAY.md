@@ -1,5 +1,12 @@
 # Publicar o Splitit no Google Play — passo a passo
 
+> Versão interativa com caixas de progresso: abra `loja/passo-a-passo.html` no navegador.
+> Resumo das regras atuais (conferido em 23/12/2026): taxa única de US$ 25; conta pessoal criada depois de
+> 13/11/2023 exige **teste fechado com 12 testadores inscritos por 14 dias corridos** antes da produção;
+> apps novos precisam de **targetSdk 36** desde 31/08/2026 (o nosso AAB já está em 36); desde set/2026 o
+> Android exige desenvolvedor verificado para instalar apps fora da Play no Brasil (o APK avulso pode ser
+> bloqueado — o caminho garantido é o PWA ou a própria Play).
+
 ## Onde está cada coisa
 
 | Item | Caminho / URL |
