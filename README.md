@@ -1,5 +1,8 @@
 # Splitit — divida a conta do bar pela foto do recibo
 
+**No ar:** https://heverus.github.io/splitit/ · **Repo:** https://github.com/Heverus/splitit
+**Pacote Android (Play):** `loja/android/splitit-1.0.0.aab` (assinado) · APK de teste: `loja/android/splitit-1.0.0.apk`
+
 PWA mobile-first em **HTML/CSS/JS único, sem build e sem backend**: fotografa o recibo, lê os itens
 (OCR local com Tesseract.js), deixa atribuir cada item às pessoas, aplica gorjeta/taxa/desconto e
 mostra quanto cada um paga, com acerto entre amigos. Funciona offline depois de carregar.
@@ -47,8 +50,10 @@ Invariante testada: `soma(partes das pessoas) == subtotal + extras`.
 ## Testar
 
 ```bash
-python3 testa_app.py            # fluxo completo + OCR real + offline (precisa de internet no teste de OCR)
-python3 testa_app.py --sem-ocr   # só o que é offline
+python3 testa_app.py              # fluxo completo + OCR real + offline (precisa de internet no teste de OCR)
+python3 testa_app.py --sem-ocr    # só o que é offline
+python3 testa_publicado.py        # confere a versão no ar (manifest, SW, instalável, OCR, assetlinks)
+python3 loja/gerar_capturas.py    # refaz as capturas 1080x1920 do Google Play
 ```
 
 O teste confere a matemática contra uma implementação independente em Python e salva capturas em `shots/`.
