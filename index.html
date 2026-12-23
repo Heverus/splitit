@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Splitit · Divida a conta do bar pela foto do recibo</title>
+<meta name="description" content="Splitit tira a foto do recibo, lê os itens e divide a conta do bar por pessoa — com gorjeta, taxa e acerto entre amigos. Funciona offline e não precisa de cadastro.">
+<meta name="theme-color" content="#0B0F14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Splitit">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta property="og:title" content="Splitit · Divida a conta do bar pela foto do recibo">
+<meta property="og:description" content="Foto do recibo → itens lidos → conta dividida por pessoa, com gorjeta e acerto entre amigos. Grátis, offline, sem cadastro.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og-image.jpg">
+<style>
+:root{
+  --bg:#0B0F14; --card:#141A22; --card2:#1C242F; --line:#253040;
+  --txt:#EEF2F7; --mut:#8C99AB; --acc:#C8F751; --acc-ink:#0B0F14;
+  --acc2:#FFB84D; --ok:#4ED8A0; --err:#FF7A7A;
+  --r:18px; --sombra:0 10px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  background:var(--bg); color:var(--txt);
+  font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  overscroll-behavior-y:none; -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+input,textarea{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;min-height:48px;outline:none}
+input:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(200,247,81,.14)}
+::placeholder{color:#6C7889}
+h1,h2,h3{margin:0;line-height:1.2}
+.app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;position:relative}
+.topo{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;
+  padding:calc(env(safe-area-inset-top) + 14px) 16px 12px;
+  background:linear-gradient(180deg,rgba(11,15,20,.96) 70%,rgba(11,15,20,0));
+  backdrop-filter:blur(10px);
+}
+.topo .marca{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:-.02em;font-size:18px}
+.marca .ponto{width:26px;height:26px;border-radius:9px;background:var(--acc);display:grid;place-items:center;color:#0B0F14;font-weight:900;font-size:15px}
+.topo .dir{margin-left:auto;display:flex;gap:8px;align-items:center}
+.voltar{width:40px;height:40px;border-radius:12px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;flex:0 0 auto}
+main{flex:1;padding:4px 16px calc(112px + env(safe-area-inset-bottom))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.card+.card{margin-top:12px}
+.tit{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:700;margin:22px 4px 8px}
+.tit:first-child{margin-top:8px}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+  min-height:54px;border-radius:15px;font-weight:700;font-size:16px;padding:0 18px;
+  transition:transform .08s ease,filter .15s ease;
+}
+.btn:active{transform:scale(.985)}
+.btn-p{background:var(--acc);color:var(--acc-ink)}
+.btn-s{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn-g{background:transparent;color:var(--mut);min-height:44px;font-size:15px;font-weight:600}
+.btn-sm{min-height:44px;font-size:15px;border-radius:12px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.linha{display:flex;align-items:center;gap:12px}
+.linha+.linha{margin-top:10px}
+.ap{flex:1;min-width:0}
+.mut{color:var(--mut)}
+.peq{font-size:13px}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.grande{font-size:34px;font-weight:800;letter-spacing:-.03em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:999px;
+  background:var(--card2);border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--txt);
+}
+.chip.on{background:rgba(200,247,81,.14);border-color:var(--acc);color:var(--acc)}
+.chip .x{color:var(--mut);font-size:17px;line-height:1;padding:0 2px}
+.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#0B0F14;flex:0 0 auto}
+/* passos */
+.passos{display:flex;gap:6px;margin:2px 0 14px}
+.passo{flex:1;height:5px;border-radius:99px;background:var(--card2);overflow:hidden}
+.passo i{display:block;height:100%;width:0;background:var(--acc);transition:width .25s ease}
+.passo.on i{width:100%}
+.passo.des i{width:100%;background:#3B4A5E}
+/* itens */
+.item{padding:12px 12px 10px}
+.item+.item{margin-top:10px}
+.item .nome{border:0;background:transparent;padding:0 0 2px;min-height:36px;font-weight:650;font-size:16px;border-bottom:1px dashed transparent;border-radius:0}
+.item .nome:focus{border-bottom-color:var(--acc);box-shadow:none}
+.qtd{display:flex;align-items:center;gap:2px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:2px}
+.qtd button{width:34px;height:38px;font-size:19px;font-weight:700;color:var(--txt)}
+.qtd span{min-width:22px;text-align:center;font-weight:700;font-size:15px}
+.preco{width:104px;min-height:40px;padding:8px 10px;text-align:right;font-weight:650;font-size:15px}
+.sub{font-weight:700;font-size:15px;min-width:80px;text-align:right}
+.lixo{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:var(--mut);flex:0 0 auto}
+.lixo:active{background:rgba(255,122,122,.14);color:var(--err)}
+.quemBtn{min-height:36px;font-size:13px;padding:0 11px;border-radius:10px;background:var(--card2);border:1px solid var(--line);color:var(--mut);font-weight:650}
+.quemBtn.on{color:var(--acc);border-color:rgba(200,247,81,.5)}
+/* resumo */
+.resumo .linha+.linha{margin-top:8px}
+.tot{display:flex;justify-content:space-between;align-items:baseline;padding-top:12px;margin-top:12px;border-top:1px dashed var(--line)}
+.tot b{font-size:24px;letter-spacing:-.02em}
+/* foto */
+.fotoCard{display:flex;align-items:center;gap:12px}
+.thumb{width:56px;height:56px;border-radius:12px;object-fit:cover;background:var(--card2);flex:0 0 auto}
+.drop{display:grid;gap:10px;text-align:center;border:1.5px dashed #33425A;border-radius:var(--r);padding:20px 16px;background:radial-gradient(120% 100% at 50% 0%,rgba(200,247,81,.08),transparent 60%)}
+.drop .ico{width:52px;height:52px;margin:0 auto;border-radius:15px;background:rgba(200,247,81,.12);display:grid;place-items:center;color:var(--acc)}
+.barra{height:8px;border-radius:99px;background:var(--card2);overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s linear}
+/* barra inferior */
+.barraInf{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  background:linear-gradient(0deg,rgba(11,15,20,.98) 60%,rgba(11,15,20,.86));
+  backdrop-filter:blur(14px);border-top:1px solid rgba(37,48,64,.7);
+}
+.barraInf .dentro{max-width:560px;margin:0 auto;display:flex;gap:6px}
+.aba{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:14px;color:var(--mut);font-size:11.5px;font-weight:650;letter-spacing:.01em}
+.aba.on{color:var(--acc);background:rgba(200,247,81,.09)}
+.aba svg{width:23px;height:23px}
+/* sheet */
+.sheetWrap{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheetWrap[hidden]{display:none}
+.sheetBg{position:absolute;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(2px)}
+.sheet{
+  position:relative;width:100%;max-width:560px;background:var(--card);border:1px solid var(--line);
+  border-radius:22px 22px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom));
+  box-shadow:var(--sombra);animation:sobe .22s ease;
+}
+@keyframes sobe{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+.puxa{width:42px;height:4px;border-radius:99px;background:#33425A;margin:4px auto 14px}
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:80;background:#EEF2F7;color:#0B0F14;font-weight:700;font-size:14px;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.2s ease;box-shadow:var(--sombra)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+/* diversos */
+.seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:3px;gap:3px}
+.seg button{flex:1;min-height:40px;border-radius:10px;font-weight:650;font-size:14px;color:var(--mut)}
+.seg button.on{background:var(--card);color:var(--acc);box-shadow:0 1px 6px rgba(0,0,0,.3)}
+.vazio{text-align:center;padding:30px 18px;color:var(--mut)}
+.vazio h3{color:var(--txt);font-size:18px;margin-bottom:6px}
+.divisor{height:1px;background:var(--line);margin:12px 0}
+.check{display:flex;align-items:center;gap:12px;padding:11px 2px}
+.check .caixa{width:24px;height:24px;border-radius:8px;border:1.5px solid #3A4A60;display:grid;place-items:center;flex:0 0 auto;color:transparent}
+.check.on .caixa{background:var(--acc);border-color:var(--acc);color:#0B0F14}
+.etiqueta{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);background:rgba(200,247,81,.12);padding:4px 9px;border-radius:99px}
+.pessoaTotal{display:flex;justify-content:space-between;align-items:center;padding:4px 0}
+.pillPagou{font-size:11px;font-weight:800;color:var(--ok);border:1px solid rgba(78,216,160,.4);border-radius:99px;padding:3px 8px}
+a{color:var(--acc)}
+.rodape{color:var(--mut);font-size:12.5px;text-align:center;margin:26px 0 8px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topo" id="topo"></header>
+  <main id="vista"></main>
+</div>
+<nav class="barraInf" id="barra" aria-label="Navegação principal"></nav>
+<div class="sheetWrap" id="sheet" hidden><div class="sheetBg" data-act="fecharSheet"></div><div class="sheet" id="sheetConteudo" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="arquivo" accept="image/*" hidden>
+<input type="file" id="arquivoCam" accept="image/*" capture="environment" hidden>
+
+<script>
+/* ───────────────────────── CONFIG (tudo opcional / grátis) ─────────────────────────
+   POSTHOG_KEY  — chave do projeto PostHog (free: 1M eventos/mês). Vazio = métricas desligadas.
+   SYNC_URL     — endpoint HTTP do Convex (free: 1M chamadas/mês) para sincronizar contas. Vazio = só local.
+   Os dados do usuário ficam no aparelho (localStorage). Nada é enviado sem estas chaves.
+──────────────────────────────────────────────────────────────────────────────────── */
+const CONFIG = { POSTHOG_KEY:'', POSTHOG_HOST:'https://us.i.posthog.com', SYNC_URL:'' };
+
+const CHAVE = 'splitit.v1';
+const VERSAO = '1.0.0';
+const $ = (s, el=document) => el.querySelector(s);
+const fmt = c => (c<0?'-':'') + 'R$ ' + (Math.abs(c)/100).toFixed(2).replace('.', ',');
+const fmtCurto = c => fmt(c).replace('R$ ', '');
+const uid = () => Math.random().toString(36).slice(2, 9);
+const esc = s => String(s??'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+/* ── estado ── */
+let DB = carregar();
+let UI = { view:'contas', passo:'itens', sheet:null, ocr:null, mais:false };
+
+function carregar(){
+  try{
+    const d = JSON.parse(localStorage.getItem(CHAVE) || '{}');
+    if(!d || typeof d !== 'object') throw 0;
+    return { contas: Array.isArray(d.contas) ? d.contas : [], atual: d.atual || null };
+  }catch(e){ return { contas:[], atual:null }; }
+}
+function salvar(){
+  try{ localStorage.setItem(CHAVE, JSON.stringify(DB)); }
+  catch(e){ toast('Memória cheia — remova alguma conta antiga'); }
+}
+const contaAtual = () => DB.contas.find(c => c.id === DB.atual) || null;
+
+function novaConta(){
+  const c = { id:uid(), titulo:'Conta do bar', local:'', criada:Date.now(), itens:[], pessoas:[],
+              gorjeta:10, taxa:0, desconto:0, pagador:null, igual:false, foto:null };
+  DB.contas.unshift(c); DB.atual = c.id; salvar(); return c;
+}
+
+/* ── dinheiro: tudo em centavos (inteiros) ── */
+function parseDinheiro(txt){
+  let s = String(txt ?? '').trim().replace(/[^\d.,-]/g, '');
+  if(!s) return null;
+  if(s.includes(',')){ s = s.replace(/\./g, '').replace(',', '.'); }
+  else {
+    const partes = s.split('.');
+    if(partes.length > 1 && partes[partes.length-1].length === 3){ s = partes.join(''); }
+  }
+  const v = Number(s);
+  if(!isFinite(v)) return null;
+  return Math.round(v * 100);
+}
+
+/* ── leitura do recibo (texto → itens) ── */
+const LIXO = /^(total|subtotal|sub|sub-total|valor total|troco|dinheiro|cart[aã]o|cart[oõ]es|pix|d[eé]bito|cr[eé]dito|vr|desconto|gorjeta|taxa|servi[çc]o|10%|couvert|cpf|cnpj|obrigad|volte|pedido|mesa|conta|itens|qtd|quantidade|valor|cupom|nf-?e|sat|ccf|edz|operador|data|hora|via|cupom fiscal|documento|autentica)/i;
+const PRECO = /(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2}|\d+\.\d{2})/g;
+
+function parseRecibo(texto){
+  const linhas = String(texto||'').split(/\r?\n/).map(l => l.replace(/\s+/g,' ').trim()).filter(l => l.length >= 3);
+  const itens = [];
+  let totalLido = null;
+  for(const linha of linhas){
+    if(/total\b/i.test(linha)){
+      const mv = linha.match(/(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2}|\d+\.\d{2})\s*[A-Za-z*ºª]{0,2}$/);
+      if(mv && !/sub\s*-?\s*total/i.test(linha)) totalLido = parseDinheiro(mv[1]);
+      continue;
+    }
+    if(LIXO.test(linha)) continue;
+    const precos = [...linha.matchAll(PRECO)];
+    if(!precos.length) continue;
+    const ultimo = precos[precos.length - 1];
+    const valor = parseDinheiro(ultimo[1]);
+    if(valor === null || valor <= 0 || valor > 9999999) continue;
+
+    let nomeBruto = linha.slice(0, ultimo.index).trim();
+    const mLead = nomeBruto.match(/^(\d{1,2})\s*[xX×]\s*/);
+    const mTrail = !mLead && nomeBruto.match(/(\d{1,2})\s*[xX×]\s*$/);
+    const mNum = (!mLead && !mTrail) ? nomeBruto.match(/^(\d{1,2})\s+(?=[A-Za-zÀ-ÿ])/) : null;
+    let qty = 1, preco = valor, cortar = mLead ? mLead[0] : (mNum ? mNum[0] : ''), precoPronto = false;
+    if(mLead) qty = Math.min(99, Math.max(1, parseInt(mLead[1], 10)));
+    else if(mTrail) qty = Math.min(99, Math.max(1, parseInt(mTrail[1], 10)));
+    else if(mNum && precos.length >= 2){
+      const q = Math.min(99, Math.max(1, parseInt(mNum[1], 10)));
+      const unit = parseDinheiro(precos[precos.length - 2][1]);
+      if(q > 1 && unit > 0 && unit * q === valor){ qty = q; preco = unit; precoPronto = true; }
+    }
+
+    if(qty > 1 && precos.length >= 2 && !mTrail){
+      nomeBruto = linha.slice(0, precos[precos.length - 2].index).trim();   // tira o preço unitário do nome
+    }
+    let nome = nomeBruto.replace(cortar, '').replace(/(\d{1,2})\s*[xX×]\s*$/, '')
+                       .replace(/^\d{6,}\s*/, '').trim();
+    if(nome.length < 2 || !/[A-Za-zÀ-ÿ]/.test(nome)) continue;
+
+    if(qty > 1 && !precoPronto){
+      if(mTrail){
+        preco = valor;                        // "Agua 2 x 5,00": o valor já é unitário
+      } else if(precos.length >= 2){
+        const unit = parseDinheiro(precos[precos.length - 2][1]);   // "2 Chopp 11,00 22,00"
+        preco = (unit > 0 && unit * qty === valor) ? unit : (valor % qty === 0 ? valor / qty : valor);
+      } else if(valor % qty === 0){
+        preco = valor / qty;                  // "2x Caipirinha 24,90" = 2 por 24,90
+      }                                       // senão: valor é unitário ("3x Chopp 11,00")
+    }
+    itens.push({ id:uid(), nome: nome.slice(0, 60), preco, qty, quem:null });
+  }
+  if(!itens.length && totalLido) itens.push({ id:uid(), nome:'Total do recibo', preco: totalLido, qty:1, quem:null });
+  return itens;
+}
+
+/* ── cálculo ── */
+function calcular(conta){
+  const ids = conta.pessoas.map(p => p.id);
+  const n = ids.length;
+  const base = Object.fromEntries(ids.map(id => [id, 0]));
+  let subtotal = 0;
+  const itensValidos = conta.itens.filter(it => (it.preco|0) > 0);
+  for(const it of itensValidos) subtotal += it.preco * (it.qty || 1);
+
+  if(conta.igual && n){
+    const div = Math.floor(subtotal / n), resto = subtotal - div * n;
+    ids.forEach((id, i) => { base[id] = div + (i < resto ? 1 : 0); });
+  } else {
+    for(const it of itensValidos){
+      const total = it.preco * (it.qty || 1);
+      let alvo = Array.isArray(it.quem) && it.quem.length ? it.quem.filter(id => ids.includes(id)) : ids.slice();
+      if(!alvo.length) alvo = ids.slice();
+      if(!alvo.length) continue;
+      const div = Math.floor(total / alvo.length), resto = total - div * alvo.length;
+      alvo.forEach((id, i) => { base[id] += div + (i < resto ? 1 : 0); });
+    }
+  }
+
+  const gorjeta = Math.round(subtotal * (conta.gorjeta || 0) / 100);
+  const taxa = Math.round((conta.taxa || 0) * 100);
+  const desconto = Math.round((conta.desconto || 0) * 100);
+  const extras = gorjeta + taxa - desconto;
+
+  const parte = Object.fromEntries(ids.map(id => [id, 0]));
+  if(n){
+    if(subtotal > 0 && extras !== 0){
+      const fr = ids.map(id => ({ id, v: extras * base[id] / subtotal }));
+      let sobra = extras;
+      fr.forEach(f => { f.q = Math.floor(f.v); sobra -= f.q; });
+      fr.sort((a, b) => (b.v - b.q) - (a.v - a.q) || base[b.id] - base[a.id]);
+      let i = 0;
+      while(sobra !== 0 && i < 1000){
+        const f = fr[i % fr.length];
+        const passo = sobra > 0 ? 1 : -1;
+        f.q += passo; sobra -= passo; i++;
+      }
+      fr.forEach(f => { parte[f.id] = f.q; });
+    } else if(n){
+      const div = Math.trunc(extras / n), resto = extras - div * n;
+      ids.forEach((id, i) => { parte[id] = div + (i < Math.abs(resto) ? Math.sign(resto) : 0); });
+    }
+  }
+
+  const pessoas = conta.pessoas.map(p => ({
+    id:p.id, nome:p.nome, itens:base[p.id], extras:parte[p.id], total: base[p.id] + parte[p.id]
+  }));
+  const pagador = conta.pagador && ids.includes(conta.pagador) ? conta.pagador : null;
+  const acertos = [];
+  if(pagador){
+    const pg = pessoas.find(p => p.id === pagador);
+    pessoas.forEach(p => { if(p.id !== pagador && p.total > 0) acertos.push({ de:p.nome, para:pg.nome, valor:p.total }); });
+  }
+  return { subtotal, gorjeta, taxa, desconto, extras, total: subtotal + extras, pessoas, pagador, acertos,
+           vazio: itensValidos.length === 0, semPessoas: n === 0, igual: !!conta.igual };
+}
+
+function textoDivisao(conta, r){
+  const linhas = [];
+  linhas.push('*' + (conta.titulo || 'Conta do bar') + '* — Splitit');
+  if(conta.local) linhas.push(conta.local);
+  linhas.push('');
+  r.pessoas.forEach(p => linhas.push(p.nome + ': ' + fmt(p.total)));
+  linhas.push('');
+  linhas.push('Subtotal ' + fmt(r.subtotal));
+  if(r.gorjeta) linhas.push('Gorjeta (' + (conta.gorjeta||0) + '%) ' + fmt(r.gorjeta));
+  if(r.taxa) linhas.push('Taxa ' + fmt(r.taxa));
+  if(r.desconto) linhas.push('Desconto -' + fmt(r.desconto).replace('R$ ', 'R$ '));
+  linhas.push('*Total ' + fmt(r.total) + '*' + (r.igual ? ' (dividido igual)' : ''));
+  if(r.acertos.length){
+    linhas.push('');
+    r.acertos.forEach(a => linhas.push(a.de + ' → ' + a.para + ': ' + fmt(a.valor)));
+  }
+  return linhas.join('\n');
+}
+
+/* ── cor por pessoa ── */
+const PALETA = ['#C8F751','#FFB84D','#7FD1FF','#FF9AC1','#B79CFF','#6EE7B7','#FFD166','#FCA5A5'];
+const corPessoa = (conta, id) => PALETA[Math.max(0, conta.pessoas.findIndex(p => p.id === id)) % PALETA.length];
+const iniciais = nome => String(nome||'?').trim().split(/\s+/).slice(0,2).map(w => w[0]).join('').toUpperCase() || '?';
+
+/* ── ícones ── */
+const ICO = {
+  voltar:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  mais:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  lixo:'<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 12h10l1-12M10 11v6M14 11v6"/></svg>',
+  camera:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 015.5 6h1.2l1-2h6.6l1 2h1.7A2.5 2.5 0 0119.5 8.5v9A2.5 2.5 0 0117 20H6a2.5 2.5 0 01-3-2.5z"/><circle cx="11" cy="13" r="3.6"/></svg>',
+  check:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+  contas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9.5 8h5M9.5 12h5"/></svg>',
+  nova:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+  ajuda:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 114 2c-.9.6-1.6 1.1-1.6 2.3"/><circle cx="12" cy="17.2" r=".9" fill="currentColor" stroke="none"/></svg>',
+  itens:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14M5 12h14M5 18h9"/></svg>',
+  pessoas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.2 2.7-5.2 6-5.2s6 2 6 5.2"/><path d="M16 5.2a3.2 3.2 0 010 6M18.5 20c0-2.1-.7-3.9-2-5"/></svg>',
+  res:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 7.5h7.5a2.75 2.75 0 010 5.5H8.5a2.75 2.75 0 000 5.5H17"/></svg>',
+  share:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M8 8l4-4 4 4M5 14v4.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V14"/></svg>',
+  copiar:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6.5A1.5 1.5 0 016.5 5H15"/></svg>',
+  zap:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5a8 8 0 01-11.9 7L4 20l1.4-4A8 8 0 1120 11.5z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5"/></svg>',
+  seta:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+};
+
+/* ── topo / navegação ── */
+function desenhaTopo(){
+  const conta = contaAtual();
+  const t = $('#topo');
+  if(UI.view === 'conta' && conta){
+    t.innerHTML = `
+      <button class="voltar" data-act="irContas" aria-label="Voltar">${ICO.voltar}</button>
+      <div class="ap" style="min-width:0">
+        <div style="font-weight:750;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(conta.titulo || 'Conta')}</div>
+        <div class="mut peq num">${fmt(calcular(conta).total)} · ${conta.pessoas.length} pessoa${conta.pessoas.length===1?'':'s'}</div>
+      </div>
+      <button class="voltar" data-act="menuConta" aria-label="Opções da conta">${ICO.mais}</button>`;
+  }else{
+    t.innerHTML = `<div class="marca"><span class="ponto">÷</span>Splitit</div>
+      <div class="dir"><span class="mut peq">divide a conta do bar</span></div>`;
+  }
+}
+function desenhaBarra(){
+  const b = $('#barra');
+  const conta = contaAtual();
+  if(UI.view === 'conta' && conta){
+    const passos = [['itens','Itens',ICO.itens],['pessoas','Pessoas',ICO.pessoas],['resultado','Resultado',ICO.res]];
+    b.innerHTML = `<div class="dentro">${passos.map(([k,rot,ic]) =>
+      `<button class="aba ${UI.passo===k?'on':''}" data-act="passo" data-v="${k}">${ic}<span>${rot}</span></button>`).join('')}</div>`;
+  }else{
+    const abas = [['contas','Contas',ICO.contas],['novo','Nova',ICO.nova],['ajuda','Ajuda',ICO.ajuda]];
+    b.innerHTML = `<div class="dentro">${abas.map(([k,rot,ic]) =>
+      `<button class="aba ${UI.view===k?'on':''}" ${k==='novo' ? 'data-act="novaConta"' : `data-act="ir" data-v="${k}"`}>${ic}<span>${rot}</span></button>`).join('')}</div>`;
+  }
+}
+
+/* ── ponte: iniciar uma conta nova e abrir ── */
+function abrirConta(id, passo='itens'){ DB.atual = id; UI.view='conta'; UI.passo=passo; salvar(); render(); }
+
+/* ── telas ── */
+function telaContas(){
+  const contas = [...DB.contas].sort((a,b) => b.criada - a.criada);
+  const totalGasto = contas.reduce((s,c) => s + calcular(c).total, 0);
+  let html = `
+    <div class="card" style="background:linear-gradient(135deg,#1B2534,#141A22 60%);border-color:#2D3B4F">
+      <div class="linha">
+        <div class="ap">
+          <div class="etiqueta">Grátis · sem cadastro</div>
+          <h2 style="font-size:23px;margin:10px 0 4px;letter-spacing:-.02em">Racha a conta<br>do bar em 10s</h2>
+          <div class="mut peq">Foto do recibo → a gente lê e divide.</div>
+        </div>
+      </div>
+      <div style="margin-top:16px;display:grid;gap:9px">
+        <button class="btn btn-p" data-act="novaContaFoto">${ICO.camera} Escanear recibo</button>
+        <button class="btn btn-s" data-act="novaConta">${ICO.mais} Lançar itens na mão</button>
+      </div>
+    </div>`;
+
+  if(contas.length){
+    html += `<div class="linha" style="justify-content:space-between;align-items:baseline;margin:22px 4px 8px">
+        <span class="tit" style="margin:0">Suas contas</span>
+        <span class="mut peq num">${contas.length} · ${fmt(totalGasto)}</span></div>`;
+    html += contas.map(c => {
+      const r = calcular(c);
+      const dt = new Date(c.criada).toLocaleDateString('pt-BR', {day:'2-digit', month:'short'});
+      return `<button class="card" style="display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-bottom:10px"
+                data-act="abrirConta" data-id="${c.id}">
+          ${c.foto ? `<img class="thumb" src="${c.foto}" alt="recibo">`
+            : `<div class="thumb" style="display:grid;place-items:center;color:var(--mut)">${ICO.itens}</div>`}
+          <div class="ap" style="min-width:0">
+            <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.titulo || 'Conta')}</div>
+            <div class="mut peq">${dt}${c.local ? ' · ' + esc(c.local) : ''} · ${c.pessoas.length} pessoa${c.pessoas.length===1?'':'s'}</div>
+          </div>
+          <div style="text-align:right">
+            <div class="num" style="font-weight:750">${fmt(r.total)}</div>
+            <div class="mut peq">${c.itens.length} iten${c.itens.length===1?'':'s'}</div>
+          </div>
+        </button>`;
+    }).join('');
+  }else{
+    html += `<div class="vazio"><h3>Nenhuma conta ainda</h3>
+      <div class="peq">Tire a foto do recibo ou digite os itens. Tudo fica salvo só neste aparelho.</div></div>`;
+  }
+  html += `<div class="rodape">Splitit ${VERSAO} · funciona offline · <a href="privacidade.html">privacidade</a></div>`;
+  return html;
+}
+
+function barraPassos(){
+  const ordem = ['itens','pessoas','resultado'];
+  const atual = ordem.indexOf(UI.passo);
+  return `<div class="passos" aria-hidden="true">${ordem.map((k,i) =>
+    `<div class="passo ${i===atual?'on':''} ${i<atual?'des':''}"><i></i></div>`).join('')}</div>`;
+}
+
+/* ── itens ── */
+function telaItens(c){
+  if(!c.pessoas.length && c.itens.length === 0){ /* nada extra */ }
+  const r = calcular(c);
+  let html = barraPassos();
+
+  if(UI.ocr && UI.ocr.estado === 'lendo'){
+    html += `<div class="card">
+      <div class="linha"><div class="ap"><b>Lendo o recibo…</b>
+        <div class="mut peq">${esc(UI.ocr.msg || 'preparando o leitor')}</div></div>
+        <div class="num" style="font-weight:750">${Math.round((UI.ocr.progresso||0)*100)}%</div></div>
+      <div class="barra" style="margin-top:12px"><i style="width:${Math.round((UI.ocr.progresso||0)*100)}%"></i></div>
+    </div>`;
+  } else if(UI.ocr && UI.ocr.estado === 'revisar'){
+    html += `<div class="card" style="border-color:rgba(200,247,81,.45)">
+      <div class="linha"><div class="ap"><span class="etiqueta">Recibo lido</span>
+        <div class="mut peq" style="margin-top:6px">Confira o que encontramos e marque o que entra na conta.</div></div></div>
+      <div style="margin-top:8px">
+        ${UI.ocr.itens.map((it, i) => `<button class="check ${it.sel?'on':''}" style="width:100%;text-align:left" data-act="marcarOcr" data-i="${i}">
+            <span class="caixa">${ICO.check}</span>
+            <span class="ap" style="min-width:0">
+              <span style="display:block;font-weight:600">${esc(it.nome)}</span>
+              <span class="mut peq num">${it.qty > 1 ? it.qty + ' × ' + fmt(it.preco) + ' = ' : ''}${fmt(it.preco*it.qty)}</span>
+            </span>
+          </button>`).join('')}
+      </div>
+      <div class="linha" style="margin-top:10px">
+        <button class="btn btn-s btn-sm ap" data-act="descartarOcr">Descartar</button>
+        <button class="btn btn-p btn-sm ap" data-act="aplicarOcr">Adicionar ${UI.ocr.itens.filter(i=>i.sel).length}</button>
+      </div>
+      ${UI.ocr.aviso ? `<div class="mut peq" style="margin-top:10px">${esc(UI.ocr.aviso)}</div>` : ''}
+    </div>`;
+  } else if(UI.ocr && UI.ocr.estado === 'colar'){
+    html += `<div class="card">
+      <div class="linha" style="justify-content:space-between"><b>Colar texto do recibo</b>
+        <button class="lixo" data-act="fecharSheet" aria-label="Fechar">✕</button></div>
+      <div class="mut peq" style="margin:6px 0 10px">Cole as linhas do recibo ou da nota. Ex.:<br><span class="num">2x Caipirinha 24,90</span> · <span class="num">Porção de fritas 32,50</span></div>
+      <textarea id="textoRecibo" rows="7" placeholder="2x Caipirinha 24,90&#10;Porção de fritas 32,50&#10;Chopp 12,00"></textarea>
+      <div class="linha" style="margin-top:10px">
+        <button class="btn btn-s btn-sm ap" data-act="fecharOcr">Cancelar</button>
+        <button class="btn btn-p btn-sm ap" data-act="lerTexto">Ler itens</button>
+      </div>
+    </div>`;
+  } else if(!c.itens.length){
+    html += `<div class="drop">
+      <div class="ico">${ICO.camera}</div>
+      <div><b>Foto do recibo</b><div class="mut peq" style="margin-top:4px">Aponta pra nota inteira, com luz.</div></div>
+      <button class="btn btn-p" data-act="tirarFoto">${ICO.camera} Tirar foto</button>
+      <div class="linha">
+        <button class="btn btn-s btn-sm ap" data-act="escolherFoto">Galeria</button>
+        <button class="btn btn-s btn-sm ap" data-act="abrirColar">Colar texto</button>
+      </div>
+    </div>`;
+  } else {
+    html += `<div class="card fotoCard">
+      ${c.foto ? `<img class="thumb" src="${c.foto}" alt="recibo">` : `<div class="thumb" style="display:grid;place-items:center;color:var(--acc)">${ICO.camera}</div>`}
+      <div class="ap"><b>Recibo</b><div class="mut peq">${c.itens.length} itens lançados</div></div>
+      <button class="btn btn-s btn-sm" style="width:auto" data-act="tirarFoto">Nova foto</button>
+    </div>`;
+  }
+
+  if(c.itens.length){
+    html += `<div class="tit">Itens</div>`;
+    html += c.itens.map(it => {
+      const nQuem = Array.isArray(it.quem) && it.quem.length ? it.quem.length : c.pessoas.length;
+      const rot = (!it.quem || !it.quem.length) ? (c.pessoas.length ? 'Todos' : '—') : (nQuem === 1
+        ? esc((c.pessoas.find(p => p.id === it.quem[0]) || {}).nome || '1 pessoa')
+        : nQuem + ' pessoas');
+      return `<div class="card item" data-id="${it.id}">
+        <div class="linha">
+          <input class="nome ap" value="${esc(it.nome)}" data-campo="nome" data-id="${it.id}" placeholder="Nome do item" aria-label="Nome do item">
+          <button class="lixo" data-act="delItem" data-id="${it.id}" aria-label="Remover item">${ICO.lixo}</button>
+        </div>
+        <div class="linha" style="margin-top:8px">
+          <div class="qtd">
+            <button data-act="qtd" data-id="${it.id}" data-d="-1" aria-label="Menos">−</button>
+            <span class="num">${it.qty || 1}</span>
+            <button data-act="qtd" data-id="${it.id}" data-d="1" aria-label="Mais">+</button>
+          </div>
+          <input class="preco" value="${fmtCurto(it.preco)}" inputmode="decimal" data-campo="preco" data-id="${it.id}" aria-label="Preço unitário">
+          ${c.pessoas.length ? `<button class="quemBtn ${it.quem && it.quem.length ? 'on' : ''}" data-act="abrirQuem" data-id="${it.id}">${rot}</button>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+    html += `<button class="btn btn-g" data-act="addItem" style="margin-top:6px">${ICO.mais} Adicionar item</button>`;
+  } else if(UI.ocr && UI.ocr.estado !== 'lendo' && UI.ocr.estado !== 'colar'){
+    html += `<button class="btn btn-g" data-act="addItem" style="margin-top:10px">${ICO.mais} Digitar item na mão</button>`;
+  }
+
+  if(c.itens.length){
+    html += `<div class="tit">Fechamento</div>
+    <div class="card resumo" id="resumo">
+      ${resumoHtml(c, r)}
+    </div>
+    <div style="margin-top:14px"><button class="btn btn-p" data-act="passo" data-v="pessoas">Continuar · Pessoas ${ICO.seta}</button></div>`;
+  }
+  return html;
+}
+
+function resumoHtml(c, r){
+  const opc = [0, 10, 13];
+  const g = c.gorjeta || 0;
+  const custom = !opc.includes(g);
+  return `
+    <div class="linha"><span class="ap mut">Subtotal</span><b class="num" id="rSub">${fmt(r.subtotal)}</b></div>
+    <div class="divisor"></div>
+    <div class="linha" style="flex-wrap:wrap">
+      <span class="ap mut">Gorjeta</span>
+      <div class="chips">
+        ${opc.map(v => `<button class="chip ${g===v?'on':''}" style="min-height:36px;padding:0 12px" data-act="gorjeta" data-v="${v}">${v}%</button>`).join('')}
+      </div>
+    </div>
+    <div class="linha">
+      <span class="ap mut">Taxa / couvert (R$)</span>
+      <input class="preco" value="${c.taxa ? fmtCurto(Math.round(c.taxa*100)) : ''}" placeholder="0,00" inputmode="decimal" data-campo="taxa" aria-label="Taxa ou couvert em reais">
+    </div>
+    <div class="linha">
+      <span class="ap mut">Desconto (R$)</span>
+      <input class="preco" value="${c.desconto ? fmtCurto(Math.round(c.desconto*100)) : ''}" placeholder="0,00" inputmode="decimal" data-campo="desconto" aria-label="Desconto em reais">
+    </div>
+    <div class="tot"><span>Total da conta</span><b class="num" id="rTot">${fmt(r.total)}</b></div>`;
+}
+
+/* ── pessoas ── */
+function telaPessoas(c){
+  const r = calcular(c);
+  let html = barraPassos();
+  html += `<div class="card">
+      <div class="linha">
+        <input id="novaPessoa" class="ap" placeholder="Nome de quem está na mesa" autocomplete="off" enterkeyhint="done"
+               onkeydown="if(event.key==='Enter'){document.querySelector('[data-act=addPessoa]').click()}">
+        <button class="btn btn-p btn-sm" style="width:auto;flex:0 0 auto" data-act="addPessoa">${ICO.mais} Add</button>
+      </div>
+      ${c.pessoas.length ? `<div class="chips" style="margin-top:12px">
+        ${c.pessoas.map(p => `<span class="chip">
+            <span class="avatar" style="width:24px;height:24px;font-size:10px;background:${corPessoa(c,p.id)}">${iniciais(p.nome)}</span>
+            <input value="${esc(p.nome)}" data-campo="pessoaNome" data-id="${p.id}" aria-label="Nome de ${esc(p.nome)}"
+                   style="background:transparent;border:0;padding:0;min-height:28px;font-size:15px;width:${Math.max(4, p.nome.length * 0.95 + 1.2)}ch;font-weight:600">
+            <button class="x" data-act="delPessoa" data-id="${p.id}" aria-label="Remover ${esc(p.nome)}">×</button>
+          </span>`).join('')}
+      </div>` : ''}
+    </div>`;
+
+  if(!c.pessoas.length){
+    html += `<div class="vazio"><h3>Quem está na mesa?</h3>
+      <div class="peq">Adicione os nomes. Cada pessoa paga o que consumiu — ou divida igual, se preferir.</div></div>`;
+  } else if(c.itens.length){
+    html += `<div class="tit">Quem paga o quê</div>
+      ${c.itens.map(it => {
+        const quem = Array.isArray(it.quem) && it.quem.length ? it.quem : c.pessoas.map(p => p.id);
+        return `<div class="card">
+          <button style="display:flex;width:100%;text-align:left;gap:12px;align-items:center" data-act="abrirQuem" data-id="${it.id}">
+            <span class="ap" style="min-width:0">
+              <span style="font-weight:650;display:block">${esc(it.nome)}</span>
+              <span class="mut peq">${quem.length === c.pessoas.length ? 'Todos' : quem.map(id => esc((c.pessoas.find(p=>p.id===id)||{}).nome||'')).join(', ')}</span>
+            </span>
+            <b class="num">${fmt(it.preco * it.qty)}</b>
+          </button>
+        </div>`;
+      }).join('')}
+      <div class="mut peq" style="margin:12px 4px 0">Toque em um item para escolher quem divide. Divisão exata: as sobras de centavos vão para quem tem o maior consumo.</div>`;
+  } else {
+    html += `<div class="card" style="margin-top:12px"><div class="mut peq">Você ainda não lançou itens. Volte para <b>Itens</b> para escanear o recibo ou digitar.</div></div>`;
+  }
+
+  if(c.pessoas.length){
+    html += `<div class="tit">Prévia por pessoa</div>
+      ${r.pessoas.map(p => `<div class="card"><div class="linha">
+          <span class="avatar" style="background:${corPessoa(c,p.id)}">${iniciais(p.nome)}</span>
+          <span class="ap" style="min-width:0;font-weight:650">${esc(p.nome)}</span>
+          <b class="num" id="previa-${p.id}">${fmt(p.total)}</b>
+        </div></div>`).join('')}
+      <div style="margin-top:14px"><button class="btn btn-p" data-act="passo" data-v="resultado">Ver resultado ${ICO.seta}</button></div>`;
+  }
+  return html;
+}
+
+/* ── resultado ── */
+function telaResultado(c){
+  const r = calcular(c);
+  let html = barraPassos();
+
+  if(!c.pessoas.length || !c.itens.length){
+    return html + `<div class="vazio"><h3>Falta pouco</h3>
+      <div class="peq">${!c.itens.length ? 'Lance os itens do recibo.' : 'Adicione quem está na mesa.'}</div>
+      <div style="margin-top:18px"><button class="btn btn-p" data-act="passo" data-v="${!c.itens.length?'itens':'pessoas'}">Ir para ${!c.itens.length?'Itens':'Pessoas'}</button></div></div>`;
+  }
+
+  html += `<div class="card" style="background:linear-gradient(140deg,#1C2636,#141A22 70%)">
+      <div class="mut peq">Total da conta</div>
+      <div class="grande num">${fmt(r.total)}</div>
+      <div class="mut peq" style="margin-top:4px">${c.pessoas.length} pessoa${c.pessoas.length===1?'':'s'} · ${r.igual ? 'dividido igual' : 'por consumo'}</div>
+      <div class="divisor"></div>
+      <div class="linha"><span class="ap mut peq">Subtotal</span><span class="num peq">${fmt(r.subtotal)}</span></div>
+      ${r.gorjeta ? `<div class="linha"><span class="ap mut peq">Gorjeta (${c.gorjeta}%)</span><span class="num peq">${fmt(r.gorjeta)}</span></div>` : ''}
+      ${r.taxa ? `<div class="linha"><span class="ap mut peq">Taxa / couvert</span><span class="num peq">${fmt(r.taxa)}</span></div>` : ''}
+      ${r.desconto ? `<div class="linha"><span class="ap mut peq">Desconto</span><span class="num peq">− ${fmt(r.desconto)}</span></div>` : ''}
+    </div>
+
+    <div class="tit">Como dividir</div>
+    <div class="seg" role="tablist">
+      <button class="${!c.igual?'on':''}" data-act="modo" data-v="consumo">Por consumo</button>
+      <button class="${c.igual?'on':''}" data-act="modo" data-v="igual">Igual pra todos</button>
+    </div>
+
+    <div class="tit">Quem pagou a conta?</div>
+    <div class="chips">
+      <button class="chip ${!c.pagador?'on':''}" data-act="pagador" data-v="">Não sei</button>
+      ${c.pessoas.map(p => `<button class="chip ${c.pagador===p.id?'on':''}" data-act="pagador" data-v="${p.id}">${esc(p.nome)}</button>`).join('')}
+    </div>
+
+    <div class="tit">Cada um paga</div>
+    ${r.pessoas.map(p => {
+      const pct = r.total ? Math.max(2, Math.round(p.total / r.total * 100)) : 0;
+      return `<div class="card" style="padding:13px 14px">
+        <div class="linha">
+          <span class="avatar" style="background:${corPessoa(c,p.id)}">${iniciais(p.nome)}</span>
+          <span class="ap" style="min-width:0">
+            <span style="font-weight:700;display:block">${esc(p.nome)}${c.pagador===p.id?' <span class="pillPagou">pagou a conta</span>':''}</span>
+            <span class="mut peq num">itens ${fmt(p.itens)}${p.extras ? ' · extras ' + fmt(p.extras) : ''}</span>
+          </span>
+          <b class="num" style="font-size:19px">${fmt(p.total)}</b>
+        </div>
+        <div class="barra" style="margin-top:11px;height:5px"><i style="width:${pct}%;background:${corPessoa(c,p.id)}"></i></div>
+      </div>`;
+    }).join('')}
+
+    ${r.acertos.length ? `<div class="tit">Acerto</div>
+      <div class="card">
+        ${r.acertos.map(a => `<div class="linha"><span class="ap">${esc(a.de)} → <b>${esc(a.para)}</b></span><b class="num">${fmt(a.valor)}</b></div>`).join('')}
+        <div class="mut peq" style="margin-top:10px">Quem pagou recebe ${fmt(r.acertos.reduce((s,a)=>s+a.valor,0))} de volta.</div>
+      </div>` : ''}
+
+    <div style="display:grid;gap:9px;margin-top:16px">
+      <button class="btn btn-p" data-act="compartilhar">${ICO.share} Compartilhar divisão</button>
+      <div class="linha">
+        <button class="btn btn-s btn-sm ap" data-act="copiar">${ICO.copiar} Copiar texto</button>
+        <button class="btn btn-s btn-sm ap" data-act="whatsapp">${ICO.zap} WhatsApp</button>
+      </div>
+    </div>
+    <div class="mut peq" style="margin:12px 4px 0">O texto inclui o total, quanto cada um paga e, se você escolheu quem pagou, os acertos.</div>`;
+  return html;
+}
+
+/* ── ajuda ── */
+function telaAjuda(){
+  const podeInstalar = !!window.__instalar;
+  return `
+    <div class="card">
+      <span class="etiqueta">Como funciona</span>
+      <h2 style="font-size:22px;margin:10px 0 12px;letter-spacing:-.02em">Três passos, zero cadastro</h2>
+      <div class="linha"><span class="avatar" style="background:var(--acc)">1</span>
+        <span class="ap peq"><b>Foto do recibo.</b> O Splitit lê o texto no seu próprio aparelho e lista os itens — ou digite do jeito que está escrito na nota.</span></div>
+      <div class="linha" style="margin-top:14px"><span class="avatar" style="background:var(--acc2)">2</span>
+        <span class="ap peq"><b>Quem consumiu cada item.</b> Toque no item e escolha as pessoas. Gorjeta (0, 10 ou 13%), taxa e desconto entram na conta.</span></div>
+      <div class="linha" style="margin-top:14px"><span class="avatar" style="background:var(--ok)">3</span>
+        <span class="ap peq"><b>Resultado.</b> Cada um paga o seu, com centavos fechados no total. Se alguém pagou, o app diz quem paga quanto a quem.</span></div>
+    </div>
+
+    ${podeInstalar ? `<div style="margin-top:12px"><button class="btn btn-p" data-act="instalar">Instalar o Splitit no celular</button>
+      <div class="mut peq" style="margin:8px 4px 0">Vira um ícone na tela inicial, igual a um app da loja.</div></div>` : ''}
+
+    <div class="tit">Privacidade e dados</div>
+    <div class="card">
+      <div class="peq" style="line-height:1.55">
+        As contas, os nomes e as fotos dos recibos ficam <b>apenas neste aparelho</b> (armazenamento local do navegador).
+        Não há login nem servidor do Splitit, então nada é enviado para ninguém.
+        A leitura do recibo roda no seu aparelho; na primeira vez, o componente de leitura é baixado de um CDN público.
+      </div>
+      <div class="divisor"></div>
+      <div class="linha"><a href="privacidade.html" class="ap" style="font-weight:650">Política de privacidade completa</a><span class="mut">${ICO.seta}</span></div>
+    </div>
+
+    <div class="tit">Offline e limites</div>
+    <div class="card peq" style="line-height:1.55">
+      Depois que o app carrega, ele funciona sem internet. Métricas (PostHog) e sincronização (Convex) só ligam
+      se a chave for configurada em <code>CONFIG</code> no <code>index.html</code>; por padrão vêm desligadas.
+    </div>
+
+    <div class="rodape">Splitit ${VERSAO} · feito para dividir<br><a href="privacidade.html">privacidade</a></div>`;
+}
+
+/* ── render ── */
+function render(){
+  desenhaTopo();
+  desenhaBarra();
+  const v = $('#vista');
+  const conta = contaAtual();
+  if(UI.view === 'conta' && conta){
+    v.innerHTML = UI.passo === 'itens' ? telaItens(conta)
+      : UI.passo === 'pessoas' ? telaPessoas(conta)
+      : telaResultado(conta);
+  } else if(UI.view === 'ajuda'){
+    v.innerHTML = telaAjuda();
+  } else {
+    UI.view = 'contas';
+    v.innerHTML = telaContas();
+  }
+  window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+}
+
+/* ── sheet ── */
+function abrirSheet(conteudo){
+  const s = $('#sheet');
+  $('#sheetConteudo').innerHTML = `<div class="puxa"></div>` + conteudo;
+  s.hidden = false;
+}
+function fecharSheet(){ $('#sheet').hidden = true; UI.sheet = null; }
+
+function sheetQuem(itemId, selForcada){
+  const c = contaAtual(); const it = c.itens.find(i => i.id === itemId); if(!it) return;
+  const todos = !it.quem || !it.quem.length;
+  const sel = selForcada || (todos ? c.pessoas.map(p => p.id) : it.quem.slice());
+  UI.sheet = { tipo:'quem', itemId, sel };
+  abrirSheet(`
+    <div class="linha" style="justify-content:space-between;align-items:baseline">
+      <div><b>Quem dividiu este item?</b><div class="mut peq">${esc(it.nome)} · ${fmt(it.preco * it.qty)}</div></div>
+    </div>
+    <div style="margin-top:8px">
+      ${c.pessoas.length ? c.pessoas.map(p => `<button class="check ${sel.includes(p.id)?'on':''}" style="width:100%;text-align:left" data-act="marcarQuem" data-id="${p.id}">
+          <span class="caixa">${ICO.check}</span>
+          <span class="ap linha" style="gap:10px"><span class="avatar" style="width:28px;height:28px;font-size:11px;background:${corPessoa(c,p.id)}">${iniciais(p.nome)}</span><span style="font-weight:600">${esc(p.nome)}</span></span>
+        </button>`).join('') : `<div class="vazio peq">Adicione pessoas na aba Pessoas primeiro.</div>`}
+    </div>
+    <div class="linha" style="margin-top:12px">
+      <button class="btn btn-s btn-sm ap" data-act="quemTodos">Todos</button>
+      <button class="btn btn-p btn-sm ap" data-act="quemSalvar">Salvar</button>
+    </div>
+    <div class="mut peq" style="margin-top:10px">Ninguém marcado = o item entra na divisão igual entre todos.</div>
+  `);
+}
+
+/* ── OCR ── */
+const CDN_TESS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+function carregarTesseract(){
+  if(window.Tesseract) return Promise.resolve(window.Tesseract);
+  return new Promise((ok, err) => {
+    const s = document.createElement('script');
+    s.src = CDN_TESS; s.onload = () => ok(window.Tesseract);
+    s.onerror = () => err(new Error('sem_internet'));
+    document.head.appendChild(s);
+  });
+}
+async function lerOCR(file){
+  UI.ocr = { estado:'lendo', progresso:0.02, msg:'abrindo o leitor…' };
+  if(UI.view === 'conta' && UI.passo !== 'itens') UI.passo = 'itens';
+  render();
+  try{
+    const T = await carregarTesseract();
+    const worker = await T.createWorker('por+eng', 1, {
+      logger: m => {
+        if(!UI.ocr || UI.ocr.estado !== 'lendo') return;
+        const p = typeof m.progress === 'number' ? m.progress : 0;
+        UI.ocr.progresso = Math.max(0.02, Math.min(0.99, p));
+        UI.ocr.msg = m.status === 'recognizing text' ? 'lendo os itens…'
+          : /loading|download|initializing/i.test(m.status || '') ? 'baixando o dicionário (1ª vez)…' : (m.status || '');
+        const b = $('#vista .barra i'); const pct = $('#vista .barra')?.previousElementSibling?.querySelector?.('.num');
+        if(b){ b.style.width = Math.round(UI.ocr.progresso * 100) + '%'; if(pct) pct.textContent = Math.round(UI.ocr.progresso * 100) + '%'; }
+      }
+    });
+    let texto = '';
+    try{ const { data } = await worker.recognize(file); texto = data.text || ''; }
+    finally{ try{ await worker.terminate(); }catch(_){} }
+    const itens = parseRecibo(texto);
+    if(!itens.length){
+      UI.ocr = { estado:'vazio', texto };
+      render();
+      toast('Não achei itens nessa foto — digite ou cole o texto');
+      UI.ocr = { estado:'colar' };
+      render();
+      return;
+    }
+    UI.ocr = { estado:'revisar', itens: itens.map(it => ({ ...it, sel:true })), aviso:'' };
+    if(itens.length === 1 && /total do recibo/i.test(itens[0].nome)){
+      UI.ocr.aviso = 'Só achei o total. Você pode lançar os itens na mão ou dividir o total igual entre todos.';
+    }
+    render();
+  }catch(e){
+    const semRede = /sem_internet|Failed to fetch|NetworkError|importScripts/i.test(String(e && e.message || e));
+    UI.ocr = { estado:'colar' };
+    render();
+    toast(semRede ? 'Sem internet para o leitor — cole o texto' : 'Não deu para ler a foto — cole o texto');
+  }
+}
+
+/* ── ações ── */
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600);
+}
+
+function addItem(){
+  const c = contaAtual(); if(!c) return;
+  c.itens.push({ id:uid(), nome:'', preco:0, qty:1, quem:null });
+  salvar(); render();
+  const inputs = document.querySelectorAll('.item .nome');
+  const ultimo = inputs[inputs.length - 1]; if(ultimo) ultimo.focus();
+}
+
+function guardarMiniatura(file){
+  return new Promise(ok => {
+    const img = new Image(); const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const max = 220, esc = Math.min(1, max / Math.max(img.width, img.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(img.width * esc); cv.height = Math.round(img.height * esc);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      try{ ok(cv.toDataURL('image/jpeg', 0.55)); }catch(e){ ok(null); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); ok(null); };
+    img.src = url;
+  });
+}
+
+async function recebeArquivo(file){
+  if(!file) return;
+  if(!/^image\//.test(file.type)){ toast('Escolha uma imagem'); return; }
+  const c = contaAtual() || novaConta();
+  const mini = await guardarMiniatura(file);
+  if(mini) c.foto = mini;
+  salvar();
+  posthog('recibo_foto', { kb: Math.round(file.size / 1024) });
+  await lerOCR(file);
+}
+
+let ultimoArquivo = null;
+['#arquivo', '#arquivoCam'].forEach(sel => {
+  const el = $(sel);
+  el.addEventListener('change', () => { const f = el.files && el.files[0]; if(f){ ultimoArquivo = f; recebeArquivo(f); } });
+});
+function abrirArquivo(camera){
+  const el = camera ? $('#arquivoCam') : $('#arquivo');
+  el.value = '';
+  el.click();
+}
+
+function compartilhar(){
+  const c = contaAtual(); if(!c) return;
+  const r = calcular(c); const txt = textoDivisao(c, r);
+  posthog('compartilhar', { pessoas: c.pessoas.length, itens: c.itens.length });
+  if(navigator.share){ navigator.share({ title: c.titulo || 'Divisão da conta', text: txt }).catch(()=>{}); }
+  else copiarTexto(txt);
+}
+async function copiarTexto(txt){
+  try{ await navigator.clipboard.writeText(txt); toast('Copiado'); }
+  catch(e){
+    const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta);
+    ta.select(); try{ document.execCommand('copy'); toast('Copiado'); }catch(_){ toast('Não deu para copiar'); }
+    ta.remove();
+  }
+}
+function abrirWhats(){
+  const c = contaAtual(); if(!c) return;
+  const txt = textoDivisao(c, calcular(c));
+  posthog('whatsapp', {});
+  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+}
+
+document.addEventListener('click', ev => {
+  const el = ev.target.closest('[data-act]'); if(!el) return;
+  const act = el.dataset.act; const c = contaAtual();
+  switch(act){
+    case 'ir': UI.view = el.dataset.v || 'contas'; render(); break;
+    case 'irContas': UI.view = 'contas'; UI.ocr = null; salvar(); render(); break;
+    case 'contas': UI.view = 'contas'; UI.ocr = null; salvar(); render(); break;
+    case 'novaConta': { const n = novaConta(); UI.view = 'conta'; UI.passo = 'itens'; UI.ocr = null; render(); break; }
+    case 'novaContaFoto': { const n = novaConta(); UI.view = 'conta'; UI.passo = 'itens'; UI.ocr = null; render(); abrirArquivo(true); break; }
+    case 'abrirConta': abrirConta(el.dataset.id, 'itens'); break;
+    case 'menuConta': {
+      abrirSheet(`<b>${esc(c.titulo || 'Conta')}</b>
+        <div style="display:grid;gap:9px;margin-top:14px">
+          <button class="btn btn-s btn-sm" data-act="renomearConta">Renomear / local</button>
+          <button class="btn btn-s btn-sm" data-act="novaDoZero">Começar conta nova</button>
+          <button class="btn btn-s btn-sm" style="color:var(--err);border-color:rgba(255,122,122,.4)" data-act="apagarConta">Apagar esta conta</button>
+        </div>`);
+      break; }
+    case 'renomearConta': {
+      abrirSheet(`<b>Nome da conta</b>
+        <input id="edTitulo" value="${esc(c.titulo||'')}" placeholder="Conta do bar" style="margin-top:12px">
+        <input id="edLocal" value="${esc(c.local||'')}" placeholder="Local (opcional)" style="margin-top:9px">
+        <button class="btn btn-p btn-sm" style="margin-top:12px" data-act="salvarNomeConta">Salvar</button>`);
+      break; }
+    case 'salvarNomeConta': {
+      c.titulo = ($('#edTitulo').value || '').trim().slice(0, 50) || 'Conta';
+      c.local = ($('#edLocal').value || '').trim().slice(0, 40);
+      salvar(); fecharSheet(); render(); break; }
+    case 'novaDoZero': { fecharSheet(); novaConta(); UI.view='conta'; UI.passo='itens'; UI.ocr=null; render(); break; }
+    case 'apagarConta': {
+      fecharSheet();
+      DB.contas = DB.contas.filter(x => x.id !== c.id); DB.atual = null; salvar(); UI.view='contas'; render();
+      toast('Conta apagada'); break; }
+    case 'passo': UI.passo = el.dataset.v; UI.ocr = (UI.ocr && UI.ocr.estado === 'lendo') ? UI.ocr : null; render(); break;
+    case 'addItem': addItem(); break;
+    case 'delItem': c.itens = c.itens.filter(i => i.id !== el.dataset.id); salvar(); render(); break;
+    case 'qtd': {
+      const it = c.itens.find(i => i.id === el.dataset.id); if(!it) break;
+      it.qty = Math.max(1, Math.min(99, (it.qty || 1) + Number(el.dataset.d)));
+      salvar(); render(); break; }
+    case 'abrirQuem': sheetQuem(el.dataset.id); break;
+    case 'marcarQuem': {
+      const id = el.dataset.id; const s = UI.sheet.sel;
+      const i = s.indexOf(id); if(i >= 0) s.splice(i, 1); else s.push(id);
+      el.classList.toggle('on', s.includes(id)); break; }
+    case 'quemTodos': {
+      if(UI.sheet && UI.sheet.tipo === 'quem') sheetQuem(UI.sheet.itemId, c.pessoas.map(p => p.id));
+      break; }
+    case 'quemSalvar': {
+      const s = UI.sheet;
+      if(s && s.tipo === 'quem'){
+        const it = c.itens.find(i => i.id === s.itemId);
+        if(it){
+          const todos = c.pessoas.map(p => p.id);
+          const ordenado = todos.filter(id => s.sel.includes(id));
+          it.quem = (ordenado.length === 0 || ordenado.length === todos.length) ? null : ordenado;
+        }
+        salvar(); fecharSheet(); render();
+      }
+      break; }
+    case 'fecharSheet': fecharSheet(); break;
+    case 'tirarFoto': abrirArquivo(true); break;
+    case 'escolherFoto': abrirArquivo(false); break;
+    case 'abrirColar': UI.ocr = { estado:'colar' }; render(); break;
+    case 'fecharOcr': UI.ocr = null; render(); break;
+    case 'descartarOcr': UI.ocr = null; render(); break;
+    case 'lerTexto': {
+      const txt = ($('#textoRecibo') && $('#textoRecibo').value) || '';
+      const itens = parseRecibo(txt);
+      if(!itens.length){ toast('Não encontrei itens com preço nesse texto'); break; }
+      UI.ocr = { estado:'revisar', itens: itens.map(it => ({ ...it, sel:true })), aviso:'' };
+      render(); break; }
+    case 'marcarOcr': { const i = Number(el.dataset.i); if(UI.ocr && UI.ocr.itens[i]){ UI.ocr.itens[i].sel = !UI.ocr.itens[i].sel; render(); } break; }
+    case 'aplicarOcr': {
+      const novos = UI.ocr.itens.filter(i => i.sel).map(i => ({ id:uid(), nome:i.nome, preco:i.preco, qty:i.qty, quem:null }));
+      if(!novos.length){ toast('Marque pelo menos um item'); break; }
+      c.itens.push(...novos); UI.ocr = null; salvar(); render(); toast(novos.length + ' itens adicionados'); break; }
+    case 'gorjeta': c.gorjeta = Number(el.dataset.v); salvar(); render(); break;
+    case 'addPessoa': {
+      const inp = $('#novaPessoa'); const nome = (inp && inp.value || '').trim();
+      if(!nome){ if(inp) inp.focus(); break; }
+      c.pessoas.push({ id:uid(), nome: nome.slice(0, 22) }); salvar(); render();
+      const i2 = $('#novaPessoa'); if(i2) i2.focus(); break; }
+    case 'delPessoa': {
+      const id = el.dataset.id;
+      c.pessoas = c.pessoas.filter(p => p.id !== id);
+      c.itens.forEach(it => { if(it.quem) it.quem = it.quem.filter(x => x !== id); });
+      if(c.pagador === id) c.pagador = null;
+      salvar(); render(); break; }
+    case 'modo': c.igual = el.dataset.v === 'igual'; salvar(); render(); break;
+    case 'pagador': c.pagador = el.dataset.v || null; salvar(); render(); break;
+    case 'compartilhar': compartilhar(); break;
+    case 'copiar': copiarTexto(textoDivisao(c, calcular(c))); break;
+    case 'whatsapp': abrirWhats(); break;
+    case 'instalar': if(window.__instalar){ window.__instalar.prompt(); window.__instalar = null; } break;
+  }
+});
+
+/* campos de texto: salvar sem re-renderizar (não perde o foco) */
+document.addEventListener('input', ev => {
+  const el = ev.target; if(!el.dataset || !el.dataset.campo) return;
+  const c = contaAtual(); if(!c) return;
+  const campo = el.dataset.campo;
+  if(campo === 'nome'){ const it = c.itens.find(i => i.id === el.dataset.id); if(it) it.nome = el.value; }
+  else if(campo === 'preco'){ const it = c.itens.find(i => i.id === el.dataset.id); if(it){ const v = parseDinheiro(el.value); it.preco = v === null ? 0 : v; } }
+  else if(campo === 'taxa'){ const v = parseDinheiro(el.value); c.taxa = v === null ? 0 : v / 100; }
+  else if(campo === 'desconto'){ const v = parseDinheiro(el.value); c.desconto = v === null ? 0 : v / 100; }
+  else if(campo === 'pessoaNome'){ const p = c.pessoas.find(p => p.id === el.dataset.id); if(p) p.nome = el.value; }
+  salvar(); atualizarTotais();
+});
+document.addEventListener('change', ev => {
+  const el = ev.target;
+  if(!el.dataset || !el.dataset.campo) return;
+  const c = contaAtual(); if(!c) return;
+  const campo = el.dataset.campo;
+  if(campo === 'preco'){
+    const it = c.itens.find(i => i.id === el.dataset.id);
+    if(it){ salvar(); render(); }
+  } else if(campo === 'nome' || campo === 'pessoaNome'){ render(); }
+  else if(campo === 'taxa' || campo === 'desconto'){ render(); }
+});
+
+/* atualiza só os números quando o usuário digita */
+function atualizarTotais(){
+  const c = contaAtual(); if(!c || UI.view !== 'conta') return;
+  if(UI.passo === 'itens'){
+    const r = calcular(c);
+    const s = $('#rSub'), t = $('#rTot');
+    if(s) s.textContent = fmt(r.subtotal);
+    if(t) t.textContent = fmt(r.total);
+  }
+  if(UI.passo === 'pessoas'){
+    const r = calcular(c);
+    r.pessoas.forEach(p => { const el = $('#previa-' + p.id); if(el) el.textContent = fmt(p.total); });
+  }
+}
+
+/* ── PostHog (opcional) ── */
+function posthog(evento, props){
+  if(!CONFIG.POSTHOG_KEY) return;
+  try{
+    if(!window.posthog){
+      window.posthog = []; ['init','capture'].forEach(m => { window.posthog[m] = (...a) => window.posthog.push([m, ...a]); });
+      const s = document.createElement('script');
+      s.async = true; s.src = CONFIG.POSTHOG_HOST + '/static/array.js';
+      document.head.appendChild(s);
+      window.posthog.init(CONFIG.POSTHOG_KEY, { api_host: CONFIG.POSTHOG_HOST, capture_pageview: true });
+    }
+    window.posthog.capture(evento, props || {});
+  }catch(e){}
+}
+
+/* ── PWA ── */
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.__instalar = e; if(UI.view === 'ajuda') render(); });
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+
+/* ── start ── */
+window.__splitit = { parseRecibo, parseDinheiro, calcular, fmt, textoDivisao, DB: () => DB, UI: () => UI, novaConta, render };
+if(!DB.contas.length && !DB.atual) UI.view = 'contas';
+render();
+
+/* atalho do ícone (manifest.shortcuts): abre já no recibo */
+if(/[?&]acao=foto/.test(location.search)){
+  try{ history.replaceState(null, '', location.pathname); }catch(e){}
+  novaConta(); UI.view = 'conta'; UI.passo = 'itens'; render();
+  setTimeout(() => abrirArquivo(true), 250);
+}
+</script>
+</body>
+</html>

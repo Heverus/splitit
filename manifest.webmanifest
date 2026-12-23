@@ -1,0 +1,30 @@
+{
+  "name": "Splitit — Divida a conta do bar",
+  "short_name": "Splitit",
+  "description": "Foto do recibo do bar → itens lidos → conta dividida por pessoa, com gorjeta, taxa e acerto entre amigos.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "portrait",
+  "background_color": "#0B0F14",
+  "theme_color": "#0B0F14",
+  "categories": ["finance", "food", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Escanear recibo",
+      "short_name": "Escanear",
+      "description": "Tirar foto do recibo e dividir a conta",
+      "url": "./index.html?acao=foto",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

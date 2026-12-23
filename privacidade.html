@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de Privacidade · Splitit</title>
+<meta name="theme-color" content="#0B0F14">
+<style>
+:root{--bg:#0B0F14;--card:#141A22;--line:#253040;--txt:#EEF2F7;--mut:#8C99AB;--acc:#C8F751}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:720px;margin:0 auto;padding:34px 20px 70px}
+a{color:var(--acc)}
+.marca{display:inline-flex;align-items:center;gap:9px;font-weight:800;font-size:18px;text-decoration:none;color:var(--txt)}
+.marca span{width:26px;height:26px;border-radius:9px;background:var(--acc);color:#0B0F14;display:grid;place-items:center;font-weight:900}
+h1{font-size:30px;letter-spacing:-.02em;margin:26px 0 6px}
+h2{font-size:19px;margin:30px 0 8px}
+p,li{color:#D5DCE6}
+.mut{color:var(--mut);font-size:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-top:18px}
+ul{padding-left:22px}
+code{background:#1C242F;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <a class="marca" href="index.html"><span>÷</span>Splitit</a>
+  <h1>Política de Privacidade</h1>
+  <div class="mut">Última atualização: 23 de dezembro de 2026 · versão do app 1.0.0</div>
+
+  <div class="box">
+    <b>Resumo:</b> o Splitit funciona no seu aparelho. As contas, os nomes das pessoas e as fotos dos recibos
+    ficam guardados apenas no armazenamento local do seu navegador/aparelho e não são enviados a nenhum servidor nosso.
+    Não há cadastro, login nem rastreamento por padrão.
+  </div>
+
+  <h2>1. Quem somos</h2>
+  <p>O Splitit é um aplicativo para dividir contas de bar, restaurante e eventos a partir da foto do recibo.
+     O responsável pelo aplicativo é <b>Henrique de Carvalho Pinto</b>, contato:
+     <a href="mailto:hcp001@gmail.com">hcp001@gmail.com</a>.</p>
+
+  <h2>2. Dados que o app trata</h2>
+  <ul>
+    <li><b>Conteúdo que você cria:</b> nome da conta, local, itens, valores, nomes das pessoas, gorjeta, taxa,
+        desconto, quem pagou e a miniatura da foto do recibo. Tudo é gravado <b>somente no seu aparelho</b>
+        (<code>localStorage</code> do navegador ou do app).</li>
+    <li><b>Foto do recibo:</b> usada para leitura dos itens. A leitura é feita no próprio aparelho por um componente
+        de OCR de código aberto (Tesseract.js). A imagem não é enviada para nós nem para terceiros; apenas a
+        miniatura fica salva localmente junto da conta, e você pode apagar a conta a qualquer momento.</li>
+    <li><b>Nenhum dado pessoal sensível</b> é solicitado: não pedimos e-mail, telefone, CPF, localização, contatos
+        ou identificadores de publicidade.</li>
+  </ul>
+
+  <h2>3. Compartilhamento</h2>
+  <p>O app não envia dados para servidores próprios. Quando você toca em <b>Compartilhar</b>, <b>Copiar</b> ou
+     <b>WhatsApp</b>, o texto da divisão é entregue ao app escolhido por você (compartilhamento do sistema ou WhatsApp).
+     Nesse caso valem as políticas do aplicativo de destino.</p>
+
+  <h2>4. Serviços opcionais de terceiros</h2>
+  <p>O código do app prevê integrações opcionais que só são ativadas se uma chave for configurada pelo responsável
+     da instalação (bloco <code>CONFIG</code>):</p>
+  <ul>
+    <li><b>PostHog</b> — métricas de uso agregadas (eventos como “recibo lido”, “divisão compartilhada”), sem
+        conteúdo das contas;</li>
+    <li><b>Convex</b> — sincronização opcional das contas entre aparelhos;</li>
+    <li><b>jsDelivr / tessdata</b> — download do componente de leitura de recibo na primeira utilização.</li>
+  </ul>
+  <p>Na instalação padrão publicada, essas integrações estão <b>desligadas</b>.</p>
+
+  <h2>5. Retenção e exclusão</h2>
+  <p>Os dados ficam no seu aparelho até que você apague a conta no app (menu <b>··· → Apagar esta conta</b>),
+     limpe os dados do aplicativo/navegador ou desinstale o app. Não mantemos cópia em servidor, portanto não há
+     nada a excluir do nosso lado.</p>
+
+  <h2>6. Permissões</h2>
+  <p>O app pode pedir acesso à câmera ou à galeria apenas quando você toca em “Tirar foto” / “Galeria”, para
+     fotografar o recibo. O acesso à internet é usado para carregar o app e o componente de leitura.</p>
+
+  <h2>7. Crianças</h2>
+  <p>O Splitit não é direcionado a menores de 13 anos e não coleta dados de crianças.</p>
+
+  <h2>8. Segurança</h2>
+  <p>Como os dados não saem do aparelho, a proteção acompanha a do próprio dispositivo (bloqueio de tela, backup
+     do sistema). Recomendamos não fotografar recibos com dados sensíveis desnecessários.</p>
+
+  <h2>9. Alterações</h2>
+  <p>Se esta política mudar, a data acima será atualizada e a nova versão passará a valer com a atualização do app.</p>
+
+  <h2>10. Contato</h2>
+  <p>Dúvidas ou pedidos: <a href="mailto:hcp001@gmail.com">hcp001@gmail.com</a>.</p>
+
+  <div class="mut" style="margin-top:34px"><a href="index.html">← voltar para o Splitit</a></div>
+</main>
+</body>
+</html>
