@@ -10,13 +10,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Splitit">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" href="icons/icon-192.png">
+<link rel="canonical" href="https://heverus.github.io/splitit/">
 <meta property="og:title" content="Splitit · Divida a conta do bar pela foto do recibo">
 <meta property="og:description" content="Foto do recibo → itens lidos → conta dividida por pessoa, com gorjeta e acerto entre amigos. Grátis, offline, sem cadastro.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="og-image.jpg">
+<meta property="og:url" content="https://heverus.github.io/splitit/">
+<meta property="og:image" content="https://heverus.github.io/splitit/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
 <style>
 :root{
   --bg:#0B0F14; --card:#141A22; --card2:#1C242F; --line:#253040;
@@ -91,13 +94,13 @@ main{flex:1;padding:4px 16px calc(112px + env(safe-area-inset-bottom))}
 .item .nome{border:0;background:transparent;padding:0 0 2px;min-height:36px;font-weight:650;font-size:16px;border-bottom:1px dashed transparent;border-radius:0}
 .item .nome:focus{border-bottom-color:var(--acc);box-shadow:none}
 .qtd{display:flex;align-items:center;gap:2px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:2px}
-.qtd button{width:34px;height:38px;font-size:19px;font-weight:700;color:var(--txt)}
+.qtd button{width:32px;height:38px;font-size:19px;font-weight:700;color:var(--txt)}
 .qtd span{min-width:22px;text-align:center;font-weight:700;font-size:15px}
-.preco{width:104px;min-height:40px;padding:8px 10px;text-align:right;font-weight:650;font-size:15px}
+.preco{width:92px;min-height:40px;padding:8px 10px;text-align:right;font-weight:650;font-size:15px}
 .sub{font-weight:700;font-size:15px;min-width:80px;text-align:right}
 .lixo{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:var(--mut);flex:0 0 auto}
 .lixo:active{background:rgba(255,122,122,.14);color:var(--err)}
-.quemBtn{min-height:36px;font-size:13px;padding:0 11px;border-radius:10px;background:var(--card2);border:1px solid var(--line);color:var(--mut);font-weight:650}
+.quemBtn{min-height:36px;font-size:12.5px;padding:0 9px;border-radius:10px;background:var(--card2);border:1px solid var(--line);color:var(--mut);font-weight:650;white-space:nowrap;flex:0 0 auto}
 .quemBtn.on{color:var(--acc);border-color:rgba(200,247,81,.5)}
 /* resumo */
 .resumo .linha+.linha{margin-top:8px}

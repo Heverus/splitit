@@ -1,3 +1,6 @@
 shots/
 *.tmp
 __pycache__/
+*.jks
+*.keystore
+loja/android/build/

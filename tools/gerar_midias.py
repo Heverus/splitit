@@ -127,7 +127,52 @@ def recibo():
     img.save(RAIZ / "tools" / "recibo_teste.png")
 
 
+
+
+def destaque():
+    """Gráfico de destaque do Google Play (1024x500, sem texto sobre a área do ícone)."""
+    W, H = 1024, 500
+    img = Image.new("RGB", (W, H), BG)
+    g = Image.new("L", (1400, 1400), 0)
+    ImageDraw.Draw(g).ellipse([100, 100, 1300, 1300], fill=120)
+    g = g.filter(ImageFilter.GaussianBlur(150)).crop((330, 420, 330 + W, 420 + H))
+    img.paste(Image.new("RGB", (W, H), LIME), (0, 0), g)
+    mg = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(mg).rectangle([0, 0, 600, H], fill=235)
+    img.paste(Image.new("RGB", (W, H), BG), (0, 0), mg.filter(ImageFilter.GaussianBlur(70)))
+
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([56, 56, 92, 92], radius=11, fill=LIME)
+    d.text((74, 74), "\u00f7", font=fonte("DejaVuSans-Bold.ttf", 25), fill=BG, anchor="mm")
+    d.text((106, 74), "Splitit", font=fonte("DejaVuSans-Bold.ttf", 28), fill=TXT, anchor="lm")
+    d.text((56, 138), "Racha a conta\ndo bar em 10s", font=fonte("DejaVuSans-Bold.ttf", 58), fill=TXT, spacing=6)
+    d.text((56, 296), "Foto do recibo \u2192 itens lidos \u2192\nconta por pessoa, com gorjeta e acerto.",
+           font=fonte("DejaVuSans.ttf", 24), fill=MUT, spacing=8)
+
+    px0, py0, px1, py1 = 690, 40, 990, 470
+    d.rounded_rectangle([px0, py0, px1, py1], radius=36, fill=(8, 11, 15), outline=LINHA, width=3)
+    d.rounded_rectangle([px0 + 14, py0 + 14, px1 - 14, py1 - 14], radius=26, fill=CARD)
+    d.text((px0 + 36, py0 + 42), "Cada um paga", font=fonte("DejaVuSans-Bold.ttf", 20), fill=TXT)
+    pessoas = [("Ana", "59,29", (200, 247, 81)), ("Bruno", "51,21", (255, 184, 77)),
+               ("Carla", "11,12", (127, 209, 255))]
+    y = py0 + 84
+    for nome, valor, cor in pessoas:
+        d.rounded_rectangle([px0 + 24, y, px1 - 24, y + 70], radius=14, fill=(28, 36, 47), outline=LINHA, width=1)
+        d.ellipse([px0 + 38, y + 20, px0 + 68, y + 50], fill=cor)
+        d.text((px0 + 53, y + 35), nome[0], font=fonte("DejaVuSans-Bold.ttf", 15), fill=BG, anchor="mm")
+        d.text((px0 + 80, y + 35), nome, font=fonte("DejaVuSans-Bold.ttf", 19), fill=TXT, anchor="lm")
+        d.text((px1 - 38, y + 35), "R$ " + valor, font=fonte("DejaVuSans-Bold.ttf", 19), fill=TXT, anchor="rm")
+        y += 78
+    d.rounded_rectangle([px0 + 24, y + 2, px1 - 24, y + 62], radius=14, fill=LIME)
+    d.text((px0 + 40, y + 32), "Total", font=fonte("DejaVuSans-Bold.ttf", 19), fill=BG, anchor="lm")
+    d.text((px1 - 40, y + 32), "R$ 132,74", font=fonte("DejaVuSans-Bold.ttf", 21), fill=BG, anchor="rm")
+
+    (RAIZ / "loja").mkdir(exist_ok=True)
+    img.save(RAIZ / "loja" / "grafico-destaque.png", optimize=True)
+
+
 if __name__ == "__main__":
     og()
     recibo()
+    destaque()
     print("og-image.jpg e tools/recibo_teste.png gerados")

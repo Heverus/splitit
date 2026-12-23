@@ -29,7 +29,7 @@ mimetypes.add_type("application/manifest+json", ".webmanifest")
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *a):
+    def log_message(self, format, *args):
         pass
 
 

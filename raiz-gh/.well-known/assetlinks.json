@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "br.com.heverus.splitit",
+      "sha256_cert_fingerprints": [
+        "88:4E:8E:1D:69:15:90:84:55:31:B2:44:7C:1D:E7:BD:38:CB:FB:6D:38:D9:D5:99:C4:F0:33:6B:C0:37:84:D9"
+      ]
+    }
+  }
+]
